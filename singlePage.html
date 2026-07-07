@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="uz">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>document</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <nav class="navbar navbar-expand-lg">
+    <div class="container">
+      <a class="navbar-brand d-flex align-items-center gap-2 text-decoration-none" href="index.html">
+        <img src="logo.png" style="width:36px;height:36px;border-radius:8px;object-fit:cover;" alt="logo">
+        <span><span class="brand-name">SweetShop</span><span class="brand-tagline">Qandolatchilik</span></span>
+      </a>
+      <div id="nav-actions" class="d-flex align-items-center gap-3">
+        <a href="" class="cart-wrap text-decoration-none"><i class="fa-solid fa-shopping-bag"></i><span
+            id="cart-badge">0</span></a>
+        <button onclick="history.back()" class="btn btn-outline-light btn-sm"><i
+            class="fa-solid fa-arrow-left me-1"></i>Orqaga</button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container my-5">
+    <div id="breadcrumb" class="mb-4" style="font-size:.85rem;color:#9E6B50;"></div>
+    <div id="product-detail"></div>
+  </div>
+
+  <div class="container mb-5">
+    <h4 class="sec-title mb-3" style="font-size:1.4rem;">O'xshash mahsulotlar</h4>
+    <div class="row row-cols-2 row-cols-md-4 g-3" id="related-row"></div>
+  </div>
+
+  <footer class="text-light py-4 text-center">
+    <p class="mb-0" style="font-size:13px;color:rgba(255,255,255,.4);">&copy; 2026 SweetShop.</p>
+  </footer>
+
+  <div class="toast-container position-fixed bottom-0 end-0 p-3">
+    <div id="cart-toast" class="toast align-items-center text-bg-success border-0">
+      <div class="d-flex">
+        <div class="toast-body"><span id="toast-product-name"></span> savatchaga qo'shildi!</div>
+        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+      </div>
+    </div>
+  </div>
+
+
+
+
+  <script src="database.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="main.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      updateCartBadge();
+      const id = Number(new URLSearchParams(location.search).get('id'));
+      const p = Products.find(x => x.id === id);
+      const det = document.getElementById('product-detail');
+      if (!p) { det.innerHTML = '<div class="text-center py-5"><p>Mahsulot topilmadi.</p><a href="index.html" class="btn-gold">Bosh sahifaga</a></div>'; return; }
+
+      const pages = { tort: 'tortlar.html', pechenye: 'pechenye.html', shirinlik: 'shirinliklar.html', ichimlik: 'shirinliklar.html', sovga: 'sovgalar.html' };
+      const names = { tort: 'Tortlar', pechenye: 'Pechenye', shirinlik: 'Shirinliklar', ichimlik: 'Shirinliklar', sovga: "Sovg'alar" };
+      document.getElementById('breadcrumb').innerHTML =
+        `<a href="index.html" style="color:#8B2252;text-decoration:none;">Bosh sahifa</a> /
+     <a href="${pages[p.tur] || 'index.html'}" style="color:#8B2252;text-decoration:none;">${names[p.tur] || p.tur}</a> /
+     <span>${p.nomi}</span>`;
+
+      det.innerHTML = `
+  <div class="row g-5 align-items-start">
+    <div class="col-md-5">
+      <div style="border-radius:18px;overflow:hidden;border:2px solid #E8D5C0;box-shadow:0 8px 30px rgba(139,34,82,.12);">
+        <img src="${p.rasm}" alt="${p.nomi}" style="width:100%;height:420px;object-fit:cover;display:block;">
+      </div>
+    </div>
+    <div class="col-md-7">
+      <h1 style="font-family:var(--font-d);color:#2E1A0E;font-size:2.2rem;font-weight:800;margin-bottom:10px;">${p.nomi}</h1>
+      <p style="color:#9E6B50;font-size:1rem;line-height:1.7;margin-bottom:1.5rem;">${p.tavsif}</p>
+      <div style="font-size:2.2rem;font-weight:800;color:#8B2252;font-family:var(--font-d);margin-bottom:1.5rem;">
+        ${p.narx.toLocaleString()} <span style="font-size:1rem;font-weight:500;color:#9E6B50;">so'm</span>
+      </div>
+      <div class="d-flex gap-3 align-items-center flex-wrap mb-4">
+        <div class="input-group" style="width:130px;">
+          <button class="btn btn-outline-secondary" onclick="changeQty(-1)">−</button>
+          <input type="number" id="qty" class="form-control text-center" value="1" min="1" max="99" style="font-weight:600;">
+          <button class="btn btn-outline-secondary" onclick="changeQty(1)">+</button>
+        </div>
+        <button onclick="addQty(${p.id})" style="background:#8B2252;color:#fff;border:none;border-radius:9px;padding:11px 24px;font-weight:700;font-size:15px;cursor:pointer;">
+          <i class="fa-solid fa-shopping-bag me-2"></i>Savatchaga
+        </button>
+      </div>
+      <div class="d-flex gap-2 flex-wrap">
+        <span class="info-badge"><i class="fa-solid fa-circle-check"></i>Mavjud</span>
+        <span class="info-badge"><i class="fa-solid fa-truck-fast"></i>1–2 kun yetkazish</span>
+        <span class="info-badge"><i class="fa-solid fa-star"></i>Premium sifat</span>
+        ${p.tur === 'tort' ? '<span class="info-badge"><i class="fa-solid fa-pen-nib"></i>Buyurtmaga yozuv</span>' : ''}
+      </div>
+    </div>
+  </div>`;
+
+      const related = Products.filter(x => x.kategoriya === p.kategoriya && x.id !== p.id).slice(0, 4);
+      document.getElementById('related-row').innerHTML = related.map(r => `
+    <div class="col"><a href="singlePage.html?id=${r.id}" class="text-decoration-none">
+      <div class="prod-card">
+        <div class="img"><img src="${r.rasm}" style="height:120px;object-fit:cover;width:100%;"></div>
+        <div class="body" style="padding:10px;">
+          <div class="prod-name" style="font-size:.85rem;">${r.nomi}</div>
+          <div style="font-weight:700;color:#8B2252;font-size:.9rem;">${r.narx.toLocaleString()} so'm</div>
+        </div>
+      </div>
+    </a></div>`).join('');
+    });
+    function changeQty(d) { const i = document.getElementById('qty'); let v = parseInt(i.value) + d; if (v < 1) v = 1; if (v > 99) v = 99; i.value = v; }
+    function addQty(id) { const q = parseInt(document.getElementById('qty').value) || 1; for (let i = 0; i < q; i++) addToCart(id); }
+  </script>
+</body>
+
+</html>

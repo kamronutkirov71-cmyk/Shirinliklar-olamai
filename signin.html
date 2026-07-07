@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="uz">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>document</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <div class="signin-wrap">
+    <div class="signin-card" id="card">
+
+      <div id="loginSec">
+        <div style="text-align:center;margin-bottom:24px;">
+          <div style="font-family:var(--font-d);font-size:28px;font-weight:800;color:var(--primary);">SweetShop</div>
+          <p style="color:#9E6B50;font-size:14px;">Hisobingizga kiring</p>
+        </div>
+        <div class="error-box" id="loginErr">Login yoki parol noto'g'ri!</div>
+        <div class="form-group"><label class="form-label">Login</label><input class="form-ctrl" type="text" id="uname"
+            placeholder="Foydalanuvchi nomi"></div>
+        <div class="form-group"><label class="form-label">Parol</label><input class="form-ctrl" type="password"
+            id="pass" placeholder="••••••••"></div>
+        <button class="submit-btn" onclick="doLogin()"><i class="fa-solid fa-right-to-bracket me-2"></i>Kirish</button>
+        <p style="text-align:center;margin-top:18px;font-size:14px;color:#9E6B50;">Hisobingiz yo'qmi? <span
+            onclick="show('reg')"
+            style="color:#8B2252;cursor:pointer;font-weight:600;text-decoration:underline;">Ro'yxatdan o'ting</span></p>
+        <p style="text-align:center;margin-top:8px;"><a href="index.html"
+            style="color:#8B2252;font-size:14px;font-weight:500;"><i class="fa-solid fa-arrow-left me-1"></i>Bosh
+            sahifaga</a></p>
+      </div>
+
+      <div id="regSec" style="display:none;">
+        <div style="text-align:center;margin-bottom:24px;">
+          <div style="font-family:var(--font-d);font-size:28px;font-weight:800;color:var(--primary);">SweetShop</div>
+          <p style="color:#9E6B50;font-size:14px;">Yangi hisob yaratish</p>
+        </div>
+        <div class="form-group"><label class="form-label">Login</label><input class="form-ctrl" type="text" id="rUname"
+            placeholder="Foydalanuvchi nomi"></div>
+        <div class="form-group"><label class="form-label">Email</label><input class="form-ctrl" type="email" id="rEmail"
+            placeholder="email@example.com"></div>
+        <div class="form-group"><label class="form-label">Parol</label><input class="form-ctrl" type="password"
+            id="rPass" placeholder="••••••••"></div>
+        <button class="submit-btn" onclick="doRegister()"><i class="fa-solid fa-user-plus me-2"></i>Ro'yxatdan
+          o'tish</button>
+        <p style="text-align:center;margin-top:18px;font-size:14px;color:#9E6B50;">Hisobingiz bormi? <span
+            onclick="show('login')"
+            style="color:#8B2252;cursor:pointer;font-weight:600;text-decoration:underline;">Kiring</span></p>
+      </div>
+
+      <div id="adminSec" style="display:none;">
+        <div class="d-flex justify-content-between align-items-center mb-4"
+          style="border-bottom:2px solid #F3E8D8;padding-bottom:14px;">
+          <div style="font-family:var(--font-d);font-size:22px;font-weight:700;color:#2E1A0E;">Admin Panel</div>
+          <button onclick="doLogout()"
+            style="background:#ef4444;color:#fff;border:none;padding:7px 16px;border-radius:8px;font-weight:600;cursor:pointer;">Chiqish</button>
+        </div>
+        <div class="section-line">Yangi mahsulot qo'shish</div>
+        <form onsubmit="doAdd(event)">
+          <div class="grid2">
+            <div class="form-group"><label class="form-label">Nomi</label><input class="form-ctrl" type="text"
+                id="pName" required placeholder="Mahsulot nomi"></div>
+            <div class="form-group"><label class="form-label">Tur</label>
+              <select class="form-ctrl" id="pTur" onchange="updateKats()">
+                <option value="tort">Tort</option>
+                <option value="pechenye">Pechenye</option>
+                <option value="shirinlik">Shirinlik</option>
+                <option value="ichimlik">Ichimlik</option>
+                <option value="sovga">Sovg'a to'plami</option>
+              </select>
+            </div>
+            <div class="form-group"><label class="form-label">Kategoriya</label><select class="form-ctrl"
+                id="pKat"></select></div>
+            <div class="form-group"><label class="form-label">Narxi</label><input class="form-ctrl" type="number"
+                id="pNarx" required placeholder="150000"></div>
+          </div>
+          <div class="form-group"><label class="form-label">Rasm URL</label><input class="form-ctrl" type="url"
+              id="pRasm" required placeholder="https://..."></div>
+          <div class="form-group"><label class="form-label">Tavsif</label><textarea class="form-ctrl" id="pTavsif"
+              rows="2" required placeholder="Qisqacha ma'lumot..."></textarea></div>
+          <button type="submit" class="submit-btn"><i class="fa-solid fa-plus me-2"></i>Qo'shish</button>
+        </form>
+        <div class="section-line" style="margin-top:28px;">Qo'shilgan mahsulotlar</div>
+        <div id="adminList" style="max-height:320px;overflow-y:auto;"></div>
+      </div>
+
+    </div>
+  </div>
+
+
+
+
+
+  <script>
+    const KATS = {
+      tort: ['Shokoladli', 'Mevali', 'Klassik', 'Zamonaviy'],
+      pechenye: ['Macarons', 'Brownies', 'Cookies', 'Boshqa'],
+      shirinlik: ['Shokoladlar', 'Sharq shirinliklari', 'Fudge', 'Boshqa'],
+      ichimlik: ['Issiq ichimliklar', 'Siroplar', 'Boshqa'],
+      sovga: ["Sovg'a qutilar", "Maxsus buyurtma"]
+    };
+
+    function show(s) {
+      ['loginSec', 'regSec', 'adminSec'].forEach(id => document.getElementById(id).style.display = 'none');
+      document.getElementById(s + 'Sec').style.display = 'block';
+      document.getElementById('card').classList.toggle('admin-wide', s === 'admin');
+    }
+
+    function doLogin() {
+      const u = document.getElementById('uname').value.trim(), p = document.getElementById('pass').value.trim();
+      const err = document.getElementById('loginErr');
+      if (u === 'admin' && p === '1234') {
+        err.style.display = 'none';
+        localStorage.setItem('sw_user', JSON.stringify({ username: 'admin', role: 'administrator' }));
+        show('admin'); updateKats(); renderAdminList(); return;
+      }
+      let users = []; try { users = JSON.parse(localStorage.getItem('sw_users')) || []; } catch (e) { }
+      const found = users.find(x => x.username === u && x.password === p);
+      if (found) { err.style.display = 'none'; localStorage.setItem('sw_user', JSON.stringify({ username: u, role: 'user' })); const red = localStorage.getItem('sw_redirect') || 'index.html'; localStorage.removeItem('sw_redirect'); location.href = red; }
+      else { err.style.display = 'block'; }
+    }
+
+    function doRegister() {
+      const u = document.getElementById('rUname').value.trim(), e = document.getElementById('rEmail').value.trim(), p = document.getElementById('rPass').value.trim();
+      if (!u || !p) { alert('Login va parolni kiriting!'); return; }
+      let users = []; try { users = JSON.parse(localStorage.getItem('sw_users')) || []; } catch (e) { }
+      if (users.some(x => x.username === u) || u === 'admin') { alert('Bu login band!'); return; }
+      users.push({ username: u, email: e, password: p });
+      localStorage.setItem('sw_users', JSON.stringify(users));
+      alert("Ro'yxatdan o'tdingiz!"); show('login');
+      document.getElementById('uname').value = u; document.getElementById('pass').value = p;
+    }
+
+    function doLogout() { if (confirm('Tizimdan chiqmoqchimisiz?')) { localStorage.removeItem('sw_user'); show('login'); } }
+
+    function updateKats() {
+      const tur = document.getElementById('pTur').value, sel = document.getElementById('pKat');
+      sel.innerHTML = (KATS[tur] || []).map(k => `<option value="${k}">${k}</option>`).join('');
+    }
+
+    function getAdminProds() { try { return JSON.parse(localStorage.getItem('sw_admin_products')) || []; } catch (e) { return []; } }
+
+    function doAdd(e) {
+      e.preventDefault();
+      const prod = { id: Date.now(), nomi: document.getElementById('pName').value.trim(), tur: document.getElementById('pTur').value, kategoriya: document.getElementById('pKat').value, narx: Number(document.getElementById('pNarx').value), tavsif: document.getElementById('pTavsif').value.trim(), rasm: document.getElementById('pRasm').value.trim() };
+      const prods = getAdminProds(); prods.push(prod); localStorage.setItem('sw_admin_products', JSON.stringify(prods));
+      alert("Mahsulot qo'shildi!"); e.target.reset(); updateKats(); renderAdminList();
+    }
+
+    function renderAdminList() {
+      const prods = getAdminProds(), el = document.getElementById('adminList');
+      if (!prods.length) { el.innerHTML = '<p style="text-align:center;color:#9E6B50;padding:16px 0;font-size:14px;">Hozircha mahsulot yo\'q.</p>'; return; }
+      el.innerHTML = prods.map(p => `
+      <div class="admin-prod-item">
+        <div class="d-flex align-items-center gap-3" style="min-width:0;flex:1;">
+          <img src="${p.rasm}" style="width:50px;height:50px;object-fit:cover;border-radius:8px;border:1.5px solid #E8D5C0;flex-shrink:0;" onerror="this.src='https://placehold.co/50'">
+          <div style="min-width:0;">
+            <div style="font-weight:700;font-size:14px;color:#2E1A0E;">${p.nomi}</div>
+            <div style="font-size:12px;color:#9E6B50;">${p.kategoriya}</div>
+            <div style="font-weight:700;color:#8B2252;font-size:13px;">${p.narx.toLocaleString()} so'm</div>
+          </div>
+        </div>
+        <button class="del-btn" onclick="delProd(${p.id})"><i class="fa-solid fa-trash me-1"></i>O'chirish</button>
+      </div>`).join('');
+    }
+
+    function delProd(id) { if (confirm("O'chirishni xohlaysizmi?")) { localStorage.setItem('sw_admin_products', JSON.stringify(getAdminProds().filter(p => p.id !== id))); renderAdminList(); } }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      let user = null; try { user = JSON.parse(localStorage.getItem('sw_user')); } catch (e) { }
+      if (user?.role === 'administrator') { show('admin'); updateKats(); renderAdminList(); }
+      else if (user) { location.href = 'index.html'; }
+      else show('login');
+    });
+  </script>
+</body>
+
+</html>

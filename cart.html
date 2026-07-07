@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="uz">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>document</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <nav class="navbar navbar-expand-lg">
+    <div class="container">
+      <a class="navbar-brand d-flex align-items-center gap-2 text-decoration-none" href="index.html">
+
+        <span><span class="brand-name">SweetShop</span><span class="brand-tagline">Qandolatchilik</span></span>
+      </a>
+      <div class="d-flex align-items-center gap-3" id="nav-actions"></div>
+    </div>
+  </nav>
+
+  <div class="container my-5">
+    <h2 class="sec-title mb-4">Sizning savatchangiz</h2>
+    <div class="row g-4">
+      <div class="col-lg-8">
+        <div class="cart-box">
+          <div class="table-responsive">
+            <table class="table mb-0">
+              <thead>
+                <tr>
+                  <th>Mahsulot</th>
+                  <th>Narxi</th>
+                  <th style="width:130px;">Miqdor</th>
+                  <th>Jami</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="cart-body"></tbody>
+            </table>
+          </div>
+          <div id="cart-empty" class="text-center py-4" style="display:none;">
+            <i class="fa-solid fa-shopping-bag fs-2 mb-2" style="color:#E8D5C0;"></i>
+            <p style="color:#9E6B50;">Savatchangiz hozircha bo'sh.</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-4">
+        <div class="summary-card">
+          <h4 style="font-family:var(--font-d);font-weight:700;color:var(--brown);margin-bottom:16px;">Buyurtma hisobi
+          </h4>
+          <div class="d-flex justify-content-between mb-2">
+            <span style="color:#9E6B50;">Mahsulotlar jami:</span>
+            <span id="subtotal" style="font-weight:600;">0 so'm</span>
+          </div>
+          <div class="d-flex justify-content-between mb-3">
+            <span style="color:#9E6B50;">Yetkazib berish:</span>
+            <span style="color:#8B2252;font-weight:600;">Bepul</span>
+          </div>
+          <hr style="border-color:#E8D5C0;">
+          <div class="d-flex justify-content-between mb-4">
+            <span style="font-weight:700;">Umumiy summa:</span>
+            <span id="total" style="font-weight:800;font-size:20px;color:#8B2252;">0 so'm</span>
+          </div>
+          <button class="checkout-btn" onclick="checkout()">Rasmiylashtirish</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="text-light py-4 text-center mt-5">
+    <p class="mb-0" style="font-size:13px;color:rgba(255,255,255,.4);">&copy; 2026 SweetShop.</p>
+  </footer>
+
+  <script src="database.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="main.js"></script>
+  <script>
+    function renderCart() {
+      const tbody = document.getElementById('cart-body'), empty = document.getElementById('cart-empty');
+      if (!Cart.length) { tbody.innerHTML = ''; empty.style.display = 'block'; recalc(); return; }
+      empty.style.display = 'none';
+      tbody.innerHTML = Cart.map(item => {
+        const p = Products.find(x => x.id === item.id);
+        if (!p) return '';
+        return `<tr>
+        <td><div class="d-flex align-items-center gap-3">
+          <img src="${p.rasm}" style="width:48px;height:48px;object-fit:cover;border-radius:8px;border:1.5px solid #E8D5C0;">
+          <div><div style="font-weight:600;">${p.nomi}</div><small style="color:#9E6B50;">${p.kategoriya || ''}</small></div>
+        </div></td>
+        <td style="font-weight:500;">${p.narx.toLocaleString()} so'm</td>
+        <td><div class="d-flex align-items-center gap-1">
+          <button class="qty-btn" data-id="${p.id}" data-a="dec">-</button>
+          <input class="qty-inp" value="${item.miqdor}" readonly>
+          <button class="qty-btn" data-id="${p.id}" data-a="inc">+</button>
+        </div></td>
+        <td style="font-weight:700;color:#8B2252;">${(p.narx * item.miqdor).toLocaleString()} so'm</td>
+        <td><button class="btn btn-link text-danger p-0" data-id="${p.id}" data-a="del"><i class="fa-solid fa-trash-can"></i></button></td>
+      </tr>`;
+      }).join('');
+      recalc();
+    }
+    function recalc() {
+      const sub = Cart.reduce((s, i) => { const p = Products.find(x => x.id === i.id); return s + (p ? p.narx * i.miqdor : 0); }, 0);
+      document.getElementById('subtotal').textContent = sub.toLocaleString() + " so'm";
+      document.getElementById('total').textContent = sub.toLocaleString() + " so'm";
+    }
+    document.getElementById('cart-body').addEventListener('click', e => {
+      const btn = e.target.closest('button'); if (!btn) return;
+      const id = Number(btn.dataset.id), a = btn.dataset.a;
+      const item = Cart.find(c => c.id === id);
+      if (a === 'inc' && item) item.miqdor++;
+      if (a === 'dec' && item) { item.miqdor--; if (item.miqdor < 1) Cart = Cart.filter(c => c.id !== id); }
+      if (a === 'del') Cart = Cart.filter(c => c.id !== id);
+      saveCart(); updateCartBadge(); renderCart();
+    });
+    function checkout() {
+      if (!Cart.length) return;
+      if (!localStorage.getItem('sw_user')) {
+        localStorage.setItem('sw_redirect', 'cart.html');
+        alert("Buyurtma berish uchun avval tizimga kiring!"); location.href = 'signin.html'; return;
+      }
+      alert("Buyurtmangiz qabul qilindi!\nTez orada bog'lanamiz.");
+      Cart = []; saveCart(); updateCartBadge(); renderCart();
+    }
+    document.addEventListener('DOMContentLoaded', renderCart);
+  </script>
+</body>
+
+</html>
